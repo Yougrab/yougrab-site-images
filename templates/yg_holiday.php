@@ -76,6 +76,49 @@ if ($yhd && isset($yhd_part)) {
 @media (max-width:767px){.yhd-bar{height:38px;margin:0 0 10px;font-size:13px;border-radius:10px}.yhd-bar b{font-size:16px;min-width:30px;line-height:24px;margin:0 3px}.yhd-bar img{width:28px!important;height:28px!important;margin-top:-14px}.yhd-bar .l{left:8px}.yhd-bar .r{right:8px}.yhd-bar .w{display:none}.yhd-logo{left:-4px;top:-13px;width:30px!important;height:26px!important}.yhd-ti{width:24px!important;height:24px!important}}
 </style>
 <div class="yhd-bar"><img class="l" src="<?php echo $yhd_img; ?>countdown-left.png" alt=""><span><?php echo $yhd_txt; ?><span class="w">· <?php echo $yhd['wish']; ?></span></span><img class="r" src="<?php echo $yhd_img; ?>countdown-right.png" alt=""></div>
+<script>
+(function(){
+  if (window.__yhdRun) return;
+  var IMG = '<?php echo $yhd_img; ?>', X = <?php echo $yhd_x ? 'true' : 'false'; ?>;
+  function mk(cls, src){ var i = document.createElement('img'); i.className = cls; i.src = IMG + src; i.alt = ''; return i; }
+  function logo(){ var l = document.getElementById('logo'); if (l && !l.querySelector('.yhd-logo')) { l.style.position = 'relative'; l.appendChild(mk('yhd-logo', 'logo-ornament.png')); } }
+  function caps(){
+    if (!X) return;
+    var as = document.querySelectorAll('#home-top-center a');
+    for (var n = 0; n < as.length; n++) {
+      var a = as[n], s = a.querySelector('svg'); if (!s) continue;
+      var r = s.getBoundingClientRect(); var c = a.querySelector('.yhd-cap');
+      if (!r.width) { if (c) c.style.display = 'none'; continue; }
+      if (!c) { c = mk('yhd-cap', 'category-cap.png'); a.style.position = 'relative'; a.appendChild(c); }
+      var ar = a.getBoundingClientRect(); c.style.display = ''; c.style.left = (r.right - ar.left - 12) + 'px'; c.style.top = (r.top - ar.top - 11) + 'px';
+    }
+  }
+  var MAP = {'新品上市':'section-01.png','生鲜发中国':'section-02.png','新西兰奶粉':'section-03.png','纽澳保健品':'section-04.png'};
+  function one(e){
+    if (e.__yhd || e.childElementCount) return;
+    var tg = e.tagName; if (!(tg === 'B' || (tg === 'SPAN' && !e.className) || (tg === 'DIV' && e.className === 'sn'))) return;
+    var t = (e.firstChild && e.firstChild.nodeValue || '').replace(/^\s+|\s+$/g, '');
+    if (MAP[t]) { e.__yhd = 1; e.insertBefore(mk('yhd-ti', MAP[t]), e.firstChild); }
+  }
+  function titles(){ var es = document.querySelectorAll('#content b, #content span, #content div.sn'); for (var n = 0; n < es.length; n++) one(es[n]); }
+  window.__yhdRun = function(){ logo(); caps(); titles(); };
+  logo(); caps();
+  if (window.MutationObserver) {
+    var mo = new MutationObserver(function(ms){
+      for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) {
+        var nd = ms[i].addedNodes[j]; if (nd.nodeType !== 1) continue;
+        if (nd.closest && !nd.closest('#content')) continue;
+        one(nd); if (nd.querySelectorAll) { var es = nd.querySelectorAll('b, span, div.sn'); for (var k = 0; k < es.length; k++) one(es[k]); }
+      }
+    });
+    mo.observe(document.documentElement, {childList: true, subtree: true});
+    window.addEventListener('load', function(){ setTimeout(function(){ mo.disconnect(); }, 3000); });
+  }
+  document.addEventListener('DOMContentLoaded', window.__yhdRun);
+  window.addEventListener('load', function(){ window.__yhdRun(); setTimeout(titles, 800); });
+  var tm; window.addEventListener('resize', function(){ clearTimeout(tm); tm = setTimeout(caps, 150); });
+})();
+</script>
 <?php
   }
 
@@ -95,39 +138,7 @@ if ($yhd && isset($yhd_part)) {
     }
     echo $yhd_side;
 ?>
-<script>
-(function(){
-  if (window.__yhdTail) return; window.__yhdTail = 1;
-  var IMG = '<?php echo $yhd_img; ?>', X = <?php echo $yhd_x ? 'true' : 'false'; ?>;
-  function mk(cls, src){ var i = document.createElement('img'); i.className = cls; i.src = IMG + src; i.alt = ''; return i; }
-  var logo = document.getElementById('logo');
-  if (logo && !logo.querySelector('.yhd-logo')) { logo.style.position = 'relative'; logo.appendChild(mk('yhd-logo', 'logo-ornament.png')); }
-  function caps(){
-    if (!X) return;
-    var as = document.querySelectorAll('#home-top-center a');
-    for (var n = 0; n < as.length; n++) {
-      var a = as[n], s = a.querySelector('svg'); if (!s) continue;
-      var r = s.getBoundingClientRect(); var c = a.querySelector('.yhd-cap');
-      if (!r.width) { if (c) c.style.display = 'none'; continue; }
-      if (!c) { c = mk('yhd-cap', 'category-cap.png'); a.style.position = 'relative'; a.appendChild(c); }
-      var ar = a.getBoundingClientRect(); c.style.display = ''; c.style.left = (r.right - ar.left - 12) + 'px'; c.style.top = (r.top - ar.top - 11) + 'px';
-    }
-  }
-  var MAP = {'新品上市':'section-01.png','生鲜发中国':'section-02.png','新西兰奶粉':'section-03.png','纽澳保健品':'section-04.png'};
-  function titles(){
-    var es = document.querySelectorAll('#content b, #content span, #content div.sn');
-    for (var n = 0; n < es.length; n++) {
-      var e = es[n]; if (e.childElementCount || e.__yhd) continue;
-      var t = (e.firstChild && e.firstChild.nodeValue || '').replace(/^\s+|\s+$/g, '');
-      if (MAP[t] && parseFloat(getComputedStyle(e).fontSize) >= 17) { e.__yhd = 1; e.insertBefore(mk('yhd-ti', MAP[t]), e.firstChild); }
-    }
-  }
-  caps(); titles();
-  document.addEventListener('DOMContentLoaded', function(){ caps(); titles(); });
-  window.addEventListener('load', function(){ caps(); titles(); setTimeout(titles, 800); });
-  var tm; window.addEventListener('resize', function(){ clearTimeout(tm); tm = setTimeout(caps, 150); });
-})();
-</script>
+<script>window.__yhdRun && window.__yhdRun();</script>
 <?php
   }
 }
