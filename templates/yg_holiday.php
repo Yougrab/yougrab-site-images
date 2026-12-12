@@ -58,8 +58,6 @@ if ($yhd && isset($yhd_part)) {
 .yhd-bar .l{left:14px}.yhd-bar .r{right:14px}
 .yhd-bar b{display:inline-block;min-width:40px;padding:0 8px;margin:0 4px;border-radius:7px;background:#C5A262;color:<?php echo $yhd_c1; ?>;font-size:21px;line-height:30px;text-align:center}
 .yhd-bar .w{color:#e9cf96;margin-left:8px}
-.yhd-logo{position:absolute!important;left:-16px;top:-14px;width:40px!important;height:34px!important;max-width:none!important;pointer-events:none;z-index:6;transform:rotate(-14deg)}
-.yhd-cap{position:absolute!important;width:24px!important;height:21px!important;max-width:none!important;pointer-events:none;z-index:2;transform:rotate(12deg)}
 .yhd-ti{display:inline-block!important;width:28px!important;height:28px!important;max-width:none!important;vertical-align:-6px;margin-right:4px}
 .yhd-side{position:fixed;z-index:1;pointer-events:none;--g:calc((100vw - 1290px) / 2)}
 .yhd-tree{bottom:14px;--w:min(280px, calc(var(--g) - 28px), calc(72vh * .56));width:var(--w);aspect-ratio:560/1000}
@@ -73,7 +71,7 @@ if ($yhd && isset($yhd_part)) {
 @keyframes yhdSw{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
 @keyframes yhdGl{from{filter:drop-shadow(0 0 4px rgba(255,80,50,.25))}to{filter:drop-shadow(0 0 14px rgba(255,110,60,.7))}}
 @media (max-width:1509px){.yhd-side{display:none}}
-@media (max-width:767px){.yhd-bar{height:38px;margin:0 0 10px;font-size:13px;border-radius:10px}.yhd-bar b{font-size:16px;min-width:30px;line-height:24px;margin:0 3px}.yhd-bar img{width:28px!important;height:28px!important;margin-top:-14px}.yhd-bar .l{left:8px}.yhd-bar .r{right:8px}.yhd-bar .w{display:none}.yhd-logo{left:-4px;top:-13px;width:30px!important;height:26px!important}.yhd-ti{width:24px!important;height:24px!important}}
+@media (max-width:767px){.yhd-bar{height:38px;margin:0 0 10px;font-size:13px;border-radius:10px}.yhd-bar b{font-size:16px;min-width:30px;line-height:24px;margin:0 3px}.yhd-bar img{width:28px!important;height:28px!important;margin-top:-14px}.yhd-bar .l{left:8px}.yhd-bar .r{right:8px}.yhd-bar .w{display:none}.yhd-ti{width:24px!important;height:24px!important}}
 </style>
 <div class="yhd-bar"><img class="l" src="<?php echo $yhd_img; ?>countdown-left.png" alt=""><span><?php echo $yhd_txt; ?><span class="w">· <?php echo $yhd['wish']; ?></span></span><img class="r" src="<?php echo $yhd_img; ?>countdown-right.png" alt=""></div>
 <script>
@@ -81,18 +79,6 @@ if ($yhd && isset($yhd_part)) {
   if (window.__yhdRun) return;
   var IMG = '<?php echo $yhd_img; ?>', X = <?php echo $yhd_x ? 'true' : 'false'; ?>;
   function mk(cls, src){ var i = document.createElement('img'); i.className = cls; i.src = IMG + src; i.alt = ''; return i; }
-  function logo(){ var l = document.getElementById('logo'); if (l && !l.querySelector('.yhd-logo')) { l.style.position = 'relative'; l.appendChild(mk('yhd-logo', 'logo-ornament.png')); } }
-  function caps(){
-    if (!X) return;
-    var as = document.querySelectorAll('#home-top-center a');
-    for (var n = 0; n < as.length; n++) {
-      var a = as[n], s = a.querySelector('svg'); if (!s) continue;
-      var r = s.getBoundingClientRect(); var c = a.querySelector('.yhd-cap');
-      if (!r.width) { if (c) c.style.display = 'none'; continue; }
-      if (!c) { c = mk('yhd-cap', 'category-cap.png'); a.style.position = 'relative'; a.appendChild(c); }
-      var ar = a.getBoundingClientRect(); c.style.display = ''; c.style.left = (r.right - ar.left - 12) + 'px'; c.style.top = (r.top - ar.top - 11) + 'px';
-    }
-  }
   var MAP = {'新品上市':'section-01.png','生鲜发中国':'section-02.png','新西兰奶粉':'section-03.png','纽澳保健品':'section-04.png'};
   function one(e){
     if (e.__yhd || e.childElementCount) return;
@@ -101,8 +87,7 @@ if ($yhd && isset($yhd_part)) {
     if (MAP[t]) { e.__yhd = 1; e.insertBefore(mk('yhd-ti', MAP[t]), e.firstChild); }
   }
   function titles(){ var es = document.querySelectorAll('#content b, #content span, #content div.sn'); for (var n = 0; n < es.length; n++) one(es[n]); }
-  window.__yhdRun = function(){ logo(); caps(); titles(); };
-  logo(); caps();
+  window.__yhdRun = function(){ titles(); };
   if (window.MutationObserver) {
     var mo = new MutationObserver(function(ms){
       for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) {
@@ -116,7 +101,6 @@ if ($yhd && isset($yhd_part)) {
   }
   document.addEventListener('DOMContentLoaded', window.__yhdRun);
   window.addEventListener('load', function(){ window.__yhdRun(); setTimeout(titles, 800); });
-  var tm; window.addEventListener('resize', function(){ clearTimeout(tm); tm = setTimeout(caps, 150); });
 })();
 </script>
 <?php
